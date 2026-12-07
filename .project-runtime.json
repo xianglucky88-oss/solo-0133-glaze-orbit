@@ -1,0 +1,56 @@
+{
+  "project_shape": "fullstack",
+  "language": "JavaScript",
+  "platforms": [
+    "Linux"
+  ],
+  "runtime": "Node.js >=20",
+  "source_extensions": [
+    ".js"
+  ],
+  "build_command": "npm run build",
+  "run_command": "npm start",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "capture",
+      "command": "node tools/check.js capture"
+    },
+    {
+      "workflow_id": "rotation",
+      "command": "node tools/check.js rotation"
+    },
+    {
+      "workflow_id": "partners",
+      "command": "node tools/check.js partners"
+    },
+    {
+      "workflow_id": "evidence",
+      "command": "node tools/check.js evidence"
+    },
+    {
+      "workflow_id": "color",
+      "command": "node tools/check.js color"
+    },
+    {
+      "workflow_id": "grade",
+      "command": "node tools/check.js grade"
+    },
+    {
+      "workflow_id": "repair",
+      "command": "node tools/check.js repair"
+    },
+    {
+      "workflow_id": "conflict",
+      "command": "node tools/check.js conflict"
+    },
+    {
+      "workflow_id": "preview",
+      "command": "node tools/check.js preview"
+    },
+    {
+      "workflow_id": "report",
+      "command": "node tools/check.js report"
+    }
+  ]
+}

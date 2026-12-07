@@ -1,0 +1,393 @@
+{
+  "project_shape": "fullstack",
+  "name": "釉片转纹",
+  "modules": [
+    {
+      "id": "raster",
+      "path": "domain/raster.js",
+      "responsibility": "raster 实现的领域或界面操作",
+      "used_by": [
+        "capture"
+      ]
+    },
+    {
+      "id": "options",
+      "path": "domain/options.js",
+      "responsibility": "options 实现的领域或界面操作",
+      "used_by": [
+        "capture"
+      ]
+    },
+    {
+      "id": "validate",
+      "path": "domain/validate.js",
+      "responsibility": "InputError、insist、range 实现的领域或界面操作",
+      "used_by": [
+        "capture"
+      ]
+    },
+    {
+      "id": "run",
+      "path": "domain/run.js",
+      "responsibility": "校验并组装一次完整业务计算",
+      "used_by": [
+        "capture",
+        "rotation",
+        "partners",
+        "evidence",
+        "color",
+        "grade",
+        "repair",
+        "conflict",
+        "preview",
+        "report"
+      ]
+    },
+    {
+      "id": "rotation",
+      "path": "domain/rotation.js",
+      "responsibility": "rotate90、rotate180 实现的领域或界面操作",
+      "used_by": [
+        "rotation",
+        "partners"
+      ]
+    },
+    {
+      "id": "orbit",
+      "path": "domain/orbit.js",
+      "responsibility": "orbits 实现的领域或界面操作",
+      "used_by": [
+        "rotation",
+        "partners"
+      ]
+    },
+    {
+      "id": "evidence",
+      "path": "domain/evidence.js",
+      "responsibility": "inspectOrder 实现的领域或界面操作",
+      "used_by": [
+        "rotation",
+        "evidence",
+        "color",
+        "grade",
+        "conflict",
+        "report"
+      ]
+    },
+    {
+      "id": "pairs",
+      "path": "domain/pairs.js",
+      "responsibility": "compareOrbit 实现的领域或界面操作",
+      "used_by": [
+        "partners",
+        "evidence",
+        "color",
+        "grade",
+        "conflict"
+      ]
+    },
+    {
+      "id": "conflicts",
+      "path": "domain/conflicts.js",
+      "responsibility": "conflictMask 实现的领域或界面操作",
+      "used_by": [
+        "evidence",
+        "conflict"
+      ]
+    },
+    {
+      "id": "color",
+      "path": "domain/color.js",
+      "responsibility": "color、distance、average 实现的领域或界面操作",
+      "used_by": [
+        "color"
+      ]
+    },
+    {
+      "id": "grade",
+      "path": "domain/grade.js",
+      "responsibility": "confirmedOrder 实现的领域或界面操作",
+      "used_by": [
+        "grade",
+        "repair"
+      ]
+    },
+    {
+      "id": "repair",
+      "path": "domain/repair.js",
+      "responsibility": "suggestions 实现的领域或界面操作",
+      "used_by": [
+        "repair",
+        "report"
+      ]
+    },
+    {
+      "id": "preview",
+      "path": "domain/preview.js",
+      "responsibility": "preview 实现的领域或界面操作",
+      "used_by": [
+        "repair",
+        "preview"
+      ]
+    },
+    {
+      "id": "web:glaze-view",
+      "path": "web/glaze-view.js",
+      "responsibility": "renderGlaze 实现的领域或界面操作",
+      "used_by": [
+        "preview"
+      ]
+    },
+    {
+      "id": "web:raster-view",
+      "path": "web/raster-view.js",
+      "responsibility": "rasterCanvas 实现的领域或界面操作",
+      "used_by": [
+        "preview"
+      ]
+    },
+    {
+      "id": "report",
+      "path": "domain/report.js",
+      "responsibility": "report 实现的领域或界面操作",
+      "used_by": [
+        "report"
+      ]
+    },
+    {
+      "id": "web:glaze-report",
+      "path": "web/glaze-report.js",
+      "responsibility": "renderReport 实现的领域或界面操作",
+      "used_by": [
+        "report"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "capture",
+      "name": "釉片方图与掩膜",
+      "entry": "POST /api/glaze-orbit/inspect",
+      "success": "方图和掩膜逐像素验证",
+      "failure": "长度不匹配或边长越界时拒绝",
+      "verification": "node tools/check.js capture",
+      "steps": [
+        "由 run 验证输入并运行釉片方图与掩膜",
+        "方图和掩膜逐像素验证"
+      ],
+      "module_ids": [
+        "raster",
+        "options",
+        "validate",
+        "run"
+      ]
+    },
+    {
+      "id": "rotation",
+      "name": "整数网格旋转",
+      "entry": "POST /api/glaze-orbit/inspect",
+      "success": "四分之一转在网格上整数映射",
+      "failure": "中心固定像素不计入对称证据",
+      "verification": "node tools/check.js rotation",
+      "steps": [
+        "由 run 验证输入并运行整数网格旋转",
+        "四分之一转在网格上整数映射"
+      ],
+      "module_ids": [
+        "rotation",
+        "orbit",
+        "evidence",
+        "run"
+      ]
+    },
+    {
+      "id": "partners",
+      "name": "旋转同组",
+      "entry": "POST /api/glaze-orbit/inspect",
+      "success": "像素各归入唯一旋转轨道",
+      "failure": "缺失的轨道成员不进入供样",
+      "verification": "node tools/check.js partners",
+      "steps": [
+        "由 run 验证输入并运行旋转同组",
+        "像素各归入唯一旋转轨道"
+      ],
+      "module_ids": [
+        "orbit",
+        "rotation",
+        "pairs",
+        "run"
+      ]
+    },
+    {
+      "id": "evidence",
+      "name": "可比较证据",
+      "entry": "POST /api/glaze-orbit/inspect",
+      "success": "四转轨道至少需相邻转位可见才为可比",
+      "failure": "只有相对两点可见时四转覆盖不成立",
+      "verification": "node tools/check.js evidence",
+      "steps": [
+        "由 run 验证输入并运行可比较证据",
+        "四转轨道至少需相邻转位可见才为可比"
+      ],
+      "module_ids": [
+        "evidence",
+        "pairs",
+        "conflicts",
+        "run"
+      ]
+    },
+    {
+      "id": "color",
+      "name": "釉色距离与容差",
+      "entry": "POST /api/glaze-orbit/inspect",
+      "success": "釉色配对距离按当前容差裁决",
+      "failure": "超差像素在反对证据图中保留",
+      "verification": "node tools/check.js color",
+      "steps": [
+        "由 run 验证输入并运行釉色距离与容差",
+        "釉色配对距离按当前容差裁决"
+      ],
+      "module_ids": [
+        "color",
+        "pairs",
+        "evidence",
+        "run"
+      ]
+    },
+    {
+      "id": "grade",
+      "name": "阶次判定",
+      "entry": "POST /api/glaze-orbit/inspect",
+      "success": "分别核实半转和四转，满足两者时确认四转",
+      "failure": "四转不成立时只确认已有半转证据或保持未决",
+      "verification": "node tools/check.js grade",
+      "steps": [
+        "由 run 验证输入并运行阶次判定",
+        "分别核实半转和四转，满足两者时确认四转"
+      ],
+      "module_ids": [
+        "grade",
+        "evidence",
+        "pairs",
+        "run"
+      ]
+    },
+    {
+      "id": "repair",
+      "name": "保守补缺",
+      "entry": "POST /api/glaze-orbit/inspect",
+      "success": "四转确认后，从至少两份一致样本提出补缺",
+      "failure": "同轨已有釉色冲突时不给出补缺",
+      "verification": "node tools/check.js repair",
+      "steps": [
+        "由 run 验证输入并运行保守补缺",
+        "四转确认后，从至少两份一致样本提出补缺"
+      ],
+      "module_ids": [
+        "repair",
+        "preview",
+        "grade",
+        "run"
+      ]
+    },
+    {
+      "id": "conflict",
+      "name": "组内冲突热图",
+      "entry": "POST /api/glaze-orbit/inspect",
+      "success": "报告记录超差配对的涉及像素",
+      "failure": "遮盖像素不标作有效冲突来源",
+      "verification": "node tools/check.js conflict",
+      "steps": [
+        "由 run 验证输入并运行组内冲突热图",
+        "报告记录超差配对的涉及像素"
+      ],
+      "module_ids": [
+        "conflicts",
+        "pairs",
+        "evidence",
+        "run"
+      ]
+    },
+    {
+      "id": "preview",
+      "name": "旋转视图与对照",
+      "entry": "POST /api/glaze-orbit/inspect",
+      "success": "原图、两类证据和预览同屏",
+      "failure": "无一致供样的空缺保持透明",
+      "verification": "node tools/check.js preview",
+      "steps": [
+        "由 run 验证输入并运行旋转视图与对照",
+        "原图、两类证据和预览同屏"
+      ],
+      "module_ids": [
+        "preview",
+        "web:glaze-view",
+        "web:raster-view",
+        "run"
+      ]
+    },
+    {
+      "id": "report",
+      "name": "判定与修补交付",
+      "entry": "POST /api/glaze-orbit/inspect",
+      "success": "核验 JSON 给出实际修补数量和每点来源",
+      "failure": "未确认的阶次不会作为补缺依据",
+      "verification": "node tools/check.js report",
+      "steps": [
+        "由 run 验证输入并运行判定与修补交付",
+        "核验 JSON 给出实际修补数量和每点来源"
+      ],
+      "module_ids": [
+        "report",
+        "repair",
+        "evidence",
+        "web:glaze-report",
+        "run"
+      ]
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      {
+        "id": "capture",
+        "description": "方图和掩膜逐像素验证"
+      },
+      {
+        "id": "rotation",
+        "description": "四分之一转在网格上整数映射"
+      },
+      {
+        "id": "partners",
+        "description": "像素各归入唯一旋转轨道"
+      },
+      {
+        "id": "evidence",
+        "description": "四转轨道至少需相邻转位可见才为可比"
+      },
+      {
+        "id": "color",
+        "description": "釉色配对距离按当前容差裁决"
+      },
+      {
+        "id": "grade",
+        "description": "分别核实半转和四转，满足两者时确认四转"
+      },
+      {
+        "id": "repair",
+        "description": "四转确认后，从至少两份一致样本提出补缺"
+      },
+      {
+        "id": "conflict",
+        "description": "报告记录超差配对的涉及像素"
+      },
+      {
+        "id": "preview",
+        "description": "原图、两类证据和预览同屏"
+      },
+      {
+        "id": "report",
+        "description": "核验 JSON 给出实际修补数量和每点来源"
+      }
+    ]
+  }
+}

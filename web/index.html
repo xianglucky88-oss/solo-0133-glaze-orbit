@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>釉片转纹</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="masthead"><p>图像分析・旋转核验</p><h1>釉片转纹</h1><p class="subtitle">检查彩釉图案的二转与四转证据，并生成带来源的补缺建议。</p></header>
+  <main id="workbench">
+    <section class="workspace" aria-label="主视图">
+      <div class="workspace-title"><h2>钴蓝四转釉片</h2><button id="sample" type="button">重载样例</button></div>
+      <div id="view"></div>
+      <p id="status" role="status" aria-live="polite">载入样例中…</p>
+    </section>
+    <section class="control" aria-label="输入与导出">
+      <h2>操作</h2><form id="controls"></form>
+      <div class="actions">
+        <button id="run" class="primary" type="button">核验釉片</button>
+        <label class="upload">载入透明掩膜图<input id="asset" type="file"></label>
+        <button id="download" type="button" disabled>下载釉片报告</button>
+        
+      </div>
+      <details><summary>编辑计算输入</summary><textarea id="document" aria-label="计算输入 JSON" rows="10" spellcheck="false"></textarea><button id="apply-document" type="button">应用 JSON</button></details>
+      <section id="evidence" aria-label="结果证据"></section>
+    </section>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
