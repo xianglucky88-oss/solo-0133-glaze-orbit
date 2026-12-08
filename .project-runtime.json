@@ -51,6 +51,14 @@
     {
       "workflow_id": "report",
       "command": "node tools/check.js report"
+    },
+    {
+      "workflow_id": "capture_conflict",
+      "command": "node tools/check.js capture_conflict"
+    },
+    {
+      "workflow_id": "patch_approval",
+      "command": "node tools/check.js patch_approval"
     }
   ]
 }

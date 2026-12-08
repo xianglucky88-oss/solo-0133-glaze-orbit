@@ -1,3 +1,4 @@
+import { restoreGlaze, restorationSample } from '../domain/restoration-desk.js';
 import assert from 'node:assert/strict';
 import { example } from '../domain/example.js';
 import { run } from '../domain/run.js';
@@ -8,6 +9,40 @@ import { inspectOrder } from '../domain/evidence.js';
 import { distance } from '../domain/color.js';
 
 export const scenarios = {
+  capture_conflict() {
+    const input = restorationSample();
+    const selected = restoreGlaze(input).proposals.find(row => row.state === 'available');
+    const donor = selected.donors[0];
+    const photo = input.captures.find(row => row.id === donor.capture);
+    photo.image.rgb.splice(donor.source * 3,3,255,0,0);
+    const result = restoreGlaze(input);
+    assert.equal(result.captures.find(row => row.id === donor.capture).state,'registered');
+    assert.equal(result.proposals.find(row => row.pixel === selected.pixel).state,'conflict');
+    input.approve = [selected.pixel];
+    assert.throws(() => restoreGlaze(input), /无可批准/);
+  },
+  patch_approval() {
+    const input = restorationSample();
+    const base = restoreGlaze(input);
+    const candidate = base.proposals.find(row => row.state === 'available');
+    assert.equal(candidate.donors.length,2);
+    assert.equal(base.valid[candidate.pixel],0);
+    const result = restoreGlaze({ ...input,approve:[candidate.pixel] });
+    assert.deepEqual(result.applied,[candidate]);
+    assert.equal(result.valid[candidate.pixel],1);
+    assert.deepEqual(result.rgb.slice(candidate.pixel * 3,candidate.pixel * 3 + 3),candidate.rgb);
+    assert.equal(result.valid.filter((bit,index) => bit !== base.valid[index]).length,1);
+    assert.throws(() => restoreGlaze({ ...input,approve:[0] }), /无可批准/);
+    for (const donor of candidate.donors) {
+      const capture = input.captures.find(row => row.id === donor.capture);
+      capture.image.valid = new Array(result.size ** 2).fill(1);
+      capture.image.valid[donor.source] = 0;
+    }
+    const inferred = restoreGlaze(input).proposals.find(row => row.pixel === candidate.pixel);
+    assert.equal(inferred.mode,'symmetry');
+    assert.equal(inferred.state,'available');
+    assert(inferred.donors.every(donor => donor.dest !== candidate.pixel));
+  },
   capture() {
     const input = example();
     assert.throws(() => run({ ...input, valid: [1] }), /掩膜/);

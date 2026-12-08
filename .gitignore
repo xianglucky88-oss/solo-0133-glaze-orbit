@@ -16,3 +16,6 @@ coverage/
 !.env.*.example
 !.env.*.sample
 !.env.*.template
+
+# 本机下载的多次补拍修复交付文件
+/glaze-restoration.png

@@ -1,3 +1,4 @@
+import { restoreGlaze, restorationSample } from '../domain/restoration-desk.js';
 import { readdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { run } from '../domain/run.js';
@@ -10,4 +11,5 @@ for (const dir of ['domain', 'server', 'web', 'tools']) {
   }
 }
 run(example());
-console.log('语法与样例装载通过');
+restoreGlaze(restorationSample());
+console.log('语法、原样例与多次补拍修复样例装载通过');

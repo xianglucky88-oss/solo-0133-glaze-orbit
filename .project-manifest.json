@@ -161,6 +161,42 @@
       "used_by": [
         "report"
       ]
+    },
+    {
+      "id": "restoration-desk",
+      "path": "domain/restoration-desk.js",
+      "responsibility": "核验底图旋转证据并输出逐像素修复结果",
+      "used_by": [
+        "capture_conflict",
+        "patch_approval"
+      ]
+    },
+    {
+      "id": "capture-registration",
+      "path": "domain/capture-registration.js",
+      "responsibility": "按声明方向构建补拍来源映射并核验重合像素",
+      "used_by": [
+        "capture_conflict",
+        "patch_approval"
+      ]
+    },
+    {
+      "id": "donor-evidence",
+      "path": "domain/donor-evidence.js",
+      "responsibility": "按直测和旋转来源判断缺损像素补缺证据",
+      "used_by": [
+        "capture_conflict",
+        "patch_approval"
+      ]
+    },
+    {
+      "id": "patch-approval",
+      "path": "domain/patch-approval.js",
+      "responsibility": "限制补丁只改变显式批准的缺损像素",
+      "used_by": [
+        "capture_conflict",
+        "patch_approval"
+      ]
     }
   ],
   "workflows": [
@@ -344,6 +380,42 @@
         "web:glaze-report",
         "run"
       ]
+    },
+    {
+      "id": "capture_conflict",
+      "name": "补拍配准与冲突",
+      "entry": "POST /api/glaze-orbit/restoration",
+      "success": "合格补拍图以方向和源像素提供来源；直测色冲突时停用补缺",
+      "failure": "不能用旋转推断覆盖直测冲突",
+      "verification": "node tools/check.js capture_conflict",
+      "steps": [
+        "补拍配准与冲突",
+        "合格补拍图以方向和源像素提供来源；直测色冲突时停用补缺"
+      ],
+      "module_ids": [
+        "restoration-desk",
+        "capture-registration",
+        "donor-evidence",
+        "patch-approval"
+      ]
+    },
+    {
+      "id": "patch_approval",
+      "name": "显式批准与保护底图",
+      "entry": "POST /api/glaze-orbit/restoration",
+      "success": "只应用主动批准的缺损像素，原图其余掩膜不变",
+      "failure": "待证像素和原图可见像素不能批准",
+      "verification": "node tools/check.js patch_approval",
+      "steps": [
+        "显式批准与保护底图",
+        "只应用主动批准的缺损像素，原图其余掩膜不变"
+      ],
+      "module_ids": [
+        "restoration-desk",
+        "capture-registration",
+        "donor-evidence",
+        "patch-approval"
+      ]
     }
   ],
   "complexity": {
@@ -387,6 +459,14 @@
       {
         "id": "report",
         "description": "核验 JSON 给出实际修补数量和每点来源"
+      },
+      {
+        "id": "capture_conflict",
+        "description": "合格补拍图以方向和源像素提供来源；直测色冲突时停用补缺"
+      },
+      {
+        "id": "patch_approval",
+        "description": "只应用主动批准的缺损像素，原图其余掩膜不变"
       }
     ]
   }

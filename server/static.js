@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 
 const folder = new URL('../web/', import.meta.url);
+const publicFiles = new Set(["app.js", "download.js", "elements.js", "glaze-fields.js", "glaze-report.js", "glaze-view.js", "http.js", "image-input.js", "index.html", "raster-view.js", "restoration-workspace.js", "routes.js", "style.css", "workbench.js"]);
 const contentTypes = {
   html: 'text/html; charset=utf-8',
   css: 'text/css; charset=utf-8',
@@ -9,7 +10,7 @@ const contentTypes = {
 
 export async function staticAsset(path) {
   const file = path === '/' ? 'index.html' : path.slice(1);
-  if (!/^[a-z][a-z0-9-]*(\.html|\.css|\.js)$/.test(file)) return null;
+  if (!publicFiles.has(file)) return null;
   try {
     return {
       content: await readFile(new URL(file, folder)),

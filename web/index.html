@@ -26,6 +26,13 @@
       <section id="evidence" aria-label="结果证据"></section>
     </section>
   </main>
+  <section id="restoration-panel" class="workspace" aria-labelledby="restoration-title">
+    <div class="workspace-title"><h2 id="restoration-title">多次补拍修复</h2><button data-example type="button">载入多次补拍修复样例</button></div>
+    <details><summary>编辑多次补拍修复输入</summary><textarea data-input aria-label="多次补拍修复 JSON" rows="9" spellcheck="false"></textarea></details>
+    <div class="actions"><button data-run class="primary" type="button">运行多次补拍修复</button><button data-export type="button" disabled>下载修复图 PNG</button></div>
+    <p data-status role="status" aria-live="polite"></p>
+    <div data-result></div>
+  </section>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

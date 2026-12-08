@@ -7,3 +7,7 @@ export function download(name, content) {
   anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
+
+export function exportRestoration(value) {
+  value.toBlob(blob => { if (blob) download('glaze-restoration.png', blob); },'image/png');
+}
